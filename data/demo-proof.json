@@ -1,0 +1,60 @@
+{
+  "protocol": "OrbitGuard v1.0",
+  "network": "Stellar Testnet",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "executedAt": "2026-12-23T03:59:40.282Z",
+  "accounts": {
+    "owner": "GAOP6ALXY2ANNWRR7I6ZPMULCBLF3M7K3VANSVOWUKBBQVAA5FATKCNY",
+    "agentDelegate": "GAEPGADPRE4ZEG4ZA3IYPJ5ZUW4EV6R5VOW42TH7GXMH346WELVRVS6S",
+    "merchant": "GCUBO7MIEJ4KDNHV3TJQORQQG4WKOQEMUSP4JVGKD7AHW5RDOKI66N5S"
+  },
+  "delegation": {
+    "agentSignerWeight": 1,
+    "ownerMasterWeight": 2,
+    "medThreshold": 1,
+    "highThreshold": 2,
+    "note": "Agent can authorize payments/escrow but CANNOT modify signers or merge the Owner account."
+  },
+  "policyTests": {
+    "overspendBlocked": {
+      "code": "PER_TX_CAP_EXCEEDED",
+      "reason": "Requested 25 XLM exceeds per-transaction cap of 10 XLM."
+    },
+    "unknownMerchantBlocked": {
+      "code": "DESTINATION_DENIED",
+      "reason": "Destination GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF is not on the merchant allowlist."
+    },
+    "dailySpentXlm": 10.5,
+    "dailyCapXlm": 15
+  },
+  "transactions": [
+    {
+      "step": "Delegation SetOptions",
+      "hash": "d1e5bb36de7dc868e646746261636831320a633c1f29027d6df442ba7b675629",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/d1e5bb36de7dc868e646746261636831320a633c1f29027d6df442ba7b675629"
+    },
+    {
+      "step": "Guarded Micropayment (3.5 XLM)",
+      "hash": "e9b70f60b63a441a89b4951bbec8511b6a06109da1c32e15fbbbf899b465dfc4",
+      "memoHashHex": "3cfd49cc78991917e4e9620cb7d9cf5eee452a833f5dc28b5aff6efdc8c07cbc",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/e9b70f60b63a441a89b4951bbec8511b6a06109da1c32e15fbbbf899b465dfc4"
+    },
+    {
+      "step": "Create Time-Locked Escrow (7.0 XLM)",
+      "hash": "d9517fa0f09c4e52609815b6c14a444820bebd4efc5a0b0fa38366b5d6a667f0",
+      "balanceId": "0000000012a0b778631d05fb3521a76acfa686d04473d6baf877a516a2279257dd5eb9b4",
+      "memoHashHex": "5db8807b1148dc1b4e7f158aafc517b42bd8f55affc8493c7f8a4aa639aac143",
+      "refundUnlockIso": "2026-12-23T04:59:29.000Z",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/d9517fa0f09c4e52609815b6c14a444820bebd4efc5a0b0fa38366b5d6a667f0"
+    },
+    {
+      "step": "Claim Escrow Balance (7.0 XLM)",
+      "hash": "894c7d94fe8e0dca2ef0bee900d31b7413afb09a9e8e1db5dd911b6472bb9159",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/894c7d94fe8e0dca2ef0bee900d31b7413afb09a9e8e1db5dd911b6472bb9159"
+    }
+  ],
+  "finalBalancesXlm": {
+    "owner": "9989.4999700",
+    "merchant": "10010.4999900"
+  }
+}

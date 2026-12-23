@@ -1,0 +1,14 @@
+{
+  "name": "orbitguard-stellar",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "OrbitGuard — Spend-capped AI agent payment guard & time-locked claimable-balance escrow on Stellar Testnet (Stellar Hacks: Full Orbit)",
+  "scripts": {
+    "demo": "node src/run-testnet-demo.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "serve": "node src/serve.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  }
+}

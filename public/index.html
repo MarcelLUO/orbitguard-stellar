@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OrbitGuard — Spend-Capped AI Agent Payments & Escrow on Stellar</title>
+  <style>
+    :root {
+      --bg: #0b1020; --surface: #131b31; --border: #243050;
+      --ink: #eef2ff; --muted: #9aa7c7; --accent: #38bdf8; --ok: #34d399; --err: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }
+    .pill { display: inline-block; font-size: 12px; font-weight: 700; color: #082f49; background: var(--accent); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    h1 { margin: 0 0 8px; font-size: 32px; }
+    p.lead { color: var(--muted); margin: 0 0 24px; max-width: 720px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .card h2 { margin: 0 0 10px; font-size: 18px; }
+    .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .addr { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; color: var(--accent); margin-top: 4px; }
+    .bal { font-size: 22px; font-weight: 700; margin-top: 6px; color: var(--ok); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .badge-ok { color: var(--ok); font-weight: 700; }
+    .badge-block { color: var(--err); font-weight: 700; }
+    code { font-family: ui-monospace, monospace; font-size: 12px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="pill">Stellar Hacks: Full Orbit · Live Testnet Proof</span>
+    <h1>OrbitGuard</h1>
+    <p class="lead">
+      Spend-capped AI agent key delegation (native Stellar multisig thresholds), deterministic pre-sign policy guardrails,
+      SHA-256 task-receipt <code>Memo.hash</code> proofs, and time-locked Claimable Balance escrow on Stellar Testnet.
+    </p>
+
+    <div class="grid" id="accounts-grid">
+      <div class="card"><div class="label">Loading proof…</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Deterministic Policy Guard Verification</h2>
+      <div id="policy-box">Loading…</div>
+    </div>
+
+    <div class="card">
+      <h2>Verified On-Chain Stellar Testnet Transactions</h2>
+      <table>
+        <thead><tr><th>Step</th><th>Tx Hash / Proof</th><th>Explorer</th></tr></thead>
+        <tbody id="tx-body"><tr><td colspan="3">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module">
+    async function loadProof() {
+      const res = await fetch("../data/demo-proof.json");
+      const proof = await res.json();
+
+      const accountsGrid = document.getElementById("accounts-grid");
+      accountsGrid.innerHTML = "";
+      const items = [
+        ["Owner Account (masterWeight=2, high=2)", proof.accounts.owner, `${proof.finalBalancesXlm.owner} XLM`],
+        ["Agent Delegate Signer (weight=1, med=1)", proof.accounts.agentDelegate, "Delegated signer only"],
+        ["Merchant Account", proof.accounts.merchant, `${proof.finalBalancesXlm.merchant} XLM`],
+      ];
+      for (const [label, addr, bal] of items) {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `<div class="label">${label}</div><div class="addr">${addr}</div><div class="bal" data-addr="${addr}">${bal}</div>`;
+        accountsGrid.append(div);
+      }
+
+      document.getElementById("policy-box").innerHTML = `
+        <p><span class="badge-block">BLOCKED</span> Overspend test: <code>${proof.policyTests.overspendBlocked.code}</code> — ${proof.policyTests.overspendBlocked.reason}</p>
+        <p><span class="badge-block">BLOCKED</span> Unknown merchant test: <code>${proof.policyTests.unknownMerchantBlocked.code}</code> — ${proof.policyTests.unknownMerchantBlocked.reason}</p>
+        <p><span class="badge-ok">APPROVED</span> Rolling 24h budget used: <strong>${proof.policyTests.dailySpentXlm} / ${proof.policyTests.dailyCapXlm} XLM</strong></p>
+      `;
+
+      const tbody = document.getElementById("tx-body");
+      tbody.innerHTML = "";
+      for (const tx of proof.transactions) {
+        const tr = document.createElement("tr");
+        const memoLine = tx.memoHashHex ? `<br/><small>Memo SHA-256: <code>${tx.memoHashHex}</code></small>` : "";
+        const cbLine = tx.balanceId ? `<br/><small>Balance ID: <code>${tx.balanceId.slice(0, 24)}…</code></small>` : "";
+        tr.innerHTML = `
+          <td><strong>${tx.step}</strong></td>
+          <td><code>${tx.hash}</code>${memoLine}${cbLine}</td>
+          <td><a href="${tx.explorerUrl}" target="_blank" rel="noopener">View on Stellar Expert ↗</a></td>
+        `;
+        tbody.append(tr);
+      }
+
+      // Live Horizon Testnet refresh (read-only)
+      for (const [role, addr] of [["owner", proof.accounts.owner], ["merchant", proof.accounts.merchant]]) {
+        try {
+          const acc = await fetch(`${proof.horizonUrl}/accounts/${addr}`).then((r) => r.json());
+          const xlm = acc.balances?.find((b) => b.asset_type === "native")?.balance;
+          if (xlm) {
+            const el = document.querySelector(`[data-addr="${addr}"]`);
+            if (el) el.textContent = `${xlm} XLM (live)`;
+          }
+        } catch {}
+      }
+    }
+    loadProof().catch((e) => {
+      document.getElementById("policy-box").textContent = "Run `npm run demo` first to generate data/demo-proof.json (" + e.message + ")";
+    });
+  </script>
+</body>
+</html>
