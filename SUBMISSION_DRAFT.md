@@ -2,7 +2,7 @@
 
 - **Project Name**: OrbitGuard
 - **Tagline**: Spend-capped AI agent delegation, SHA-256 receipt proofs, and time-locked Claimable Balance escrow on Stellar.
-- **GitHub Repository**: `https://github.com/<YOUR_GITHUB_USERNAME>/orbitguard-stellar` *(push this folder first)*
+- **GitHub Repository**: `https://github.com/MarcelLUO/orbitguard-stellar`
 - **Network**: Stellar Testnet
 - **On-Chain Proof (Verified on Stellar Testnet, 2026-12-23)**:
   - Owner Account: `GAOP6ALXY2ANNWRR7I6ZPMULCBLF3M7K3VANSVOWUKBBQVAA5FATKCNY`
